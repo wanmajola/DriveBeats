@@ -1,0 +1,72 @@
+import { Home, Library, Heart, Clock, Sparkles, Search, ListMusic, Music2 } from "lucide-react";
+import { usePlayerStore } from "@/store/playerStore";
+import { motion } from "framer-motion";
+
+const navItems = [
+  { id: "home" as const, label: "Home", icon: Home },
+  { id: "search" as const, label: "Search", icon: Search },
+  { id: "library" as const, label: "Library", icon: Library },
+  { id: "liked" as const, label: "Liked Songs", icon: Heart },
+  { id: "recent" as const, label: "Recently Played", icon: Clock },
+  { id: "dj" as const, label: "AI DJ", icon: Sparkles },
+  { id: "queue" as const, label: "Queue", icon: ListMusic },
+];
+
+export function Sidebar() {
+  const { activeView, setActiveView, tracks, likedSongs, djMode } = usePlayerStore();
+
+  return (
+    <aside className="hidden md:flex flex-col w-64 bg-sidebar border-r border-sidebar-border h-full">
+      {/* Logo */}
+      <div className="px-6 py-5 flex items-center gap-3">
+        <div className="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+          <Music2 className="w-5 h-5 text-primary-foreground" />
+        </div>
+        <div>
+          <h1 className="font-display text-lg font-bold text-foreground tracking-tight">DriveBeats</h1>
+          <p className="text-[10px] text-muted-foreground tracking-wider uppercase">by WanDev</p>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto scrollbar-thin">
+        {navItems.map((item) => {
+          const isActive = activeView === item.id;
+          const isDJ = item.id === "dj";
+
+          return (
+            <motion.button
+              key={item.id}
+              onClick={() => setActiveView(item.id)}
+              whileHover={{ x: 4 }}
+              whileTap={{ scale: 0.98 }}
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors
+                ${isActive
+                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
+                  : "text-sidebar-foreground hover:text-foreground hover:bg-sidebar-accent/50"
+                }
+                ${isDJ && djMode ? "text-gradient-dj" : ""}
+              `}
+            >
+              <item.icon className={`w-5 h-5 flex-shrink-0 ${isDJ && djMode ? "text-accent" : ""}`} />
+              <span>{item.label}</span>
+              {item.id === "liked" && likedSongs.length > 0 && (
+                <span className="ml-auto text-xs text-muted-foreground">{likedSongs.length}</span>
+              )}
+              {item.id === "library" && tracks.length > 0 && (
+                <span className="ml-auto text-xs text-muted-foreground">{tracks.length}</span>
+              )}
+            </motion.button>
+          );
+        })}
+      </nav>
+
+      {/* Footer */}
+      <div className="px-6 py-4 border-t border-sidebar-border">
+        <p className="text-[10px] text-dim tracking-wider uppercase">
+          Developed by WanDev
+        </p>
+      </div>
+    </aside>
+  );
+}
