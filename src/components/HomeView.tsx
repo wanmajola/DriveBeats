@@ -53,6 +53,48 @@ export function HomeView() {
         ))}
       </div>
 
+      {/* Explore Libraries */}
+      <div className="space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-foreground">Explore Libraries</h2>
+            <p className="text-sm text-dim">Browse by folder</p>
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {["Exclusive Audio", "Mixtapes", "Mono League", "House Afrika Session", "Number 16", "2026"].map((album) => {
+            const albumTracks = tracks.filter(t => t.album === album).slice(0, 4);
+            if (albumTracks.length === 0) return null;
+            
+            return (
+              <div 
+                key={album}
+                className="bg-card/50 rounded-2xl p-5 border border-white/5 hover:border-primary/20 transition-all group"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-display font-semibold text-lg text-foreground group-hover:text-primary transition-colors">
+                    {album}
+                  </h3>
+                  <span className="text-xs text-dim">{tracks.filter(t => t.album === album).length} tracks</span>
+                </div>
+                <div className="space-y-2">
+                  {albumTracks.map((track) => (
+                    <div key={track.id} className="flex items-center gap-3 text-sm text-muted-foreground">
+                      <div className="w-1.5 h-1.5 rounded-full bg-primary/40" />
+                      <span className="truncate">{track.title}</span>
+                    </div>
+                  ))}
+                  {tracks.filter(t => t.album === album).length > 4 && (
+                    <p className="text-[10px] text-dim italic pt-1">+ more...</p>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Recently Added */}
       {recentlyAdded.length > 0 && (
         <TrackList

@@ -25,6 +25,7 @@ export function Player() {
     toggleShuffle, cycleRepeat, toggleLike,
     playNext, playPrev, addToRecentlyPlayed, recordPlay,
     setActiveView, djMessage, setDJMessage,
+    playbackError, setPlaybackError,
   } = usePlayerStore();
 
   const isLiked = currentTrack ? likedSongs.includes(currentTrack.id) : false;
@@ -34,23 +35,37 @@ export function Player() {
     const audio = audioRef.current;
     if (!audio || !currentTrack) return;
 
-    const token = getAccessToken();
-    if (!token) return;
-
+    setPlaybackError(null);
     const url = getStreamUrl(currentTrack.id);
+    const token = getAccessToken();
 
-    // Use fetch with auth header, then create blob URL
-    fetch(url, { headers: { Authorization: `Bearer ${token}` } })
-      .then((res) => res.blob())
-      .then((blob) => {
-        const blobUrl = URL.createObjectURL(blob);
-        audio.src = blobUrl;
-        audio.play().catch(() => {});
-        setIsPlaying(true);
-        addToRecentlyPlayed(currentTrack);
-        recordPlay(currentTrack.id);
-      })
-      .catch((err) => console.error("Stream error:", err));
+    if (token) {
+      // Use fetch with auth header for authorized tracks (if any)
+      fetch(url, { headers: { Authorization: `Bearer ${token}` } })
+        .then((res) => res.blob())
+        .then((blob) => {
+          const blobUrl = URL.createObjectURL(blob);
+          audio.src = blobUrl;
+          audio.play().catch(() => {});
+          setIsPlaying(true);
+          addToRecentlyPlayed(currentTrack);
+          recordPlay(currentTrack.id);
+        })
+        .catch((err) => {
+          console.error("Stream error:", err);
+          setPlaybackError("Failed to load stream. Please check your connection.");
+        });
+    } else {
+      // Direct stream for public tracks
+      audio.src = url;
+      audio.load();
+      audio.play().catch((err) => {
+        console.warn("Playback failed:", err);
+      });
+      setIsPlaying(true);
+      addToRecentlyPlayed(currentTrack);
+      recordPlay(currentTrack.id);
+    }
 
     return () => {
       if (audio.src.startsWith("blob:")) URL.revokeObjectURL(audio.src);
@@ -89,6 +104,21 @@ export function Player() {
     playNext();
   }, [playNext]);
 
+  const handleError = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    
+    // For opaque responses (No CORS), we can't see the exact status, but large files
+    // return HTML which causes a "NotSupportedError".
+    console.error("Audio error:", audio.error);
+    if (currentTrack && currentTrack.size > 100 * 1024 * 1024) {
+      setPlaybackError("This mix is too large (>100MB) for direct streaming. Google Drive requires a bypass for large files.");
+    } else {
+      setPlaybackError("Playback failed. This file might be blocked by Google security or privacy settings.");
+    }
+    setIsPlaying(false);
+  }, [currentTrack]);
+
   if (!currentTrack) {
     return (
       <div className="fixed bottom-0 left-0 right-0 z-50 h-[72px] bg-card/95 backdrop-blur-xl border-t border-border flex items-center justify-center">
@@ -103,6 +133,8 @@ export function Player() {
         ref={audioRef}
         onTimeUpdate={handleTimeUpdate}
         onEnded={handleEnded}
+        onError={handleError}
+        onPlaying={() => setPlaybackError(null)}
         preload="auto"
       />
 
@@ -116,6 +148,31 @@ export function Player() {
             className="fixed bottom-[80px] left-1/2 -translate-x-1/2 z-50 max-w-md px-5 py-3 rounded-xl surface-elevated border border-border shadow-2xl"
           >
             <p className="text-sm text-gradient-dj font-medium italic">🎧 {djMessage}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Error Message overlay */}
+      <AnimatePresence>
+        {playbackError && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="fixed bottom-[80px] left-1/2 -translate-x-1/2 z-50 max-w-md px-5 py-3 rounded-xl bg-destructive/90 backdrop-blur-md border border-destructive-foreground/20 shadow-2xl text-center"
+          >
+            <p className="text-xs font-semibold uppercase tracking-wider mb-1 text-white">Playback Error</p>
+            <p className="text-sm text-white/90">{playbackError}</p>
+            {playbackError.includes("large") && (
+              <a 
+                href={`https://docs.google.com/uc?export=download&id=${currentTrack.id}`} 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="mt-2 inline-block text-[10px] underline underline-offset-2 hover:text-white"
+              >
+                Open in Drive to authorize
+              </a>
+            )}
           </motion.div>
         )}
       </AnimatePresence>

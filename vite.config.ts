@@ -11,6 +11,14 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false,
     },
+    proxy: {
+      "/google-drive": {
+        target: "https://docs.google.com/uc",
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/google-drive/, ""),
+        followRedirects: true,
+      },
+    },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

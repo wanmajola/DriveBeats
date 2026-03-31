@@ -67,6 +67,8 @@ interface PlayerState {
   setSearchQuery: (q: string) => void;
   showMobilePlayer: boolean;
   setShowMobilePlayer: (val: boolean) => void;
+  playbackError: string | null;
+  setPlaybackError: (err: string | null) => void;
 }
 
 // Load persisted state
@@ -204,5 +206,7 @@ export const usePlayerStore = create<PlayerState>((set, get) => ({
   searchQuery: "",
   setSearchQuery: (q) => set({ searchQuery: q }),
   showMobilePlayer: false,
-  setShowMobilePlayer: (val) => set({ showMobilePlayer: val }),
+  setShowMobilePlayer: (val: boolean) => set({ showMobilePlayer: val }),
+  playbackError: null,
+  setPlaybackError: (err) => set({ playbackError: err }),
 }));
