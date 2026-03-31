@@ -86,7 +86,7 @@ const loadPersistedState = () => {
 const persisted = loadPersistedState();
 
 export const usePlayerStore = create<PlayerState>((set, get) => ({
-  isAuthenticated: false,
+  isAuthenticated: true,
   setAuthenticated: (val) => set({ isAuthenticated: val }),
 
   tracks: [],

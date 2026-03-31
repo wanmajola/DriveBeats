@@ -16,6 +16,8 @@ import { SetupScreen } from "@/components/SetupScreen";
 import { LoginScreen } from "@/components/LoginScreen";
 import { Loader2 } from "lucide-react";
 
+import { MOCK_TRACKS } from "@/lib/mockData";
+
 const Index = () => {
   const {
     isAuthenticated, setAuthenticated,
@@ -23,13 +25,11 @@ const Index = () => {
     activeView, likedSongs, recentlyPlayed,
   } = usePlayerStore();
 
-  const [needsSetup, setNeedsSetup] = useState(!getClientId());
   const [loginLoading, setLoginLoading] = useState(false);
   const [apisReady, setApisReady] = useState(false);
 
-  // Load Google APIs on mount
+  // Load Google APIs on mount (optional now, but keeping for potential future use)
   useEffect(() => {
-    if (needsSetup) return;
     let cancelled = false;
 
     const loadApis = async () => {
@@ -44,11 +44,11 @@ const Index = () => {
 
     loadApis();
     return () => { cancelled = true; };
-  }, [needsSetup]);
+  }, []);
 
   // Init token client when APIs are ready
   useEffect(() => {
-    if (!apisReady || needsSetup) return;
+    if (!apisReady) return;
 
     initTokenClient(
       async () => {
@@ -61,18 +61,23 @@ const Index = () => {
         setLoginLoading(false);
       }
     );
-  }, [apisReady, needsSetup]);
+  }, [apisReady]);
 
   const loadTracks = useCallback(async () => {
     setLoadingTracks(true);
     try {
-      const files = await listAudioFiles();
-      setTracks(files);
+      // Use mock tracks by default now
+      setTracks(MOCK_TRACKS);
     } catch (err) {
       console.error("Failed to load tracks:", err);
     }
     setLoadingTracks(false);
   }, []);
+
+  // Initial track load
+  useEffect(() => {
+    loadTracks();
+  }, [loadTracks]);
 
   const handleLogin = () => {
     setLoginLoading(true);
@@ -83,21 +88,8 @@ const Index = () => {
     }
   };
 
-  // Setup screen
-  if (needsSetup) {
-    return <SetupScreen onComplete={() => setNeedsSetup(false)} />;
-  }
-
-  // Login screen
-  if (!isAuthenticated) {
-    return (
-      <LoginScreen
-        onLogin={handleLogin}
-        onSetup={() => setNeedsSetup(true)}
-        loading={loginLoading}
-      />
-    );
-  }
+  // Setup screen removed
+  // Login screen removed
 
   // Loading tracks
   if (isLoadingTracks && tracks.length === 0) {

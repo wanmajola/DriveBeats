@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Music2, Key, ExternalLink } from "lucide-react";
-import { setClientId } from "@/lib/googleDrive";
+import { getClientId, setClientId } from "@/lib/googleDrive";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { motion } from "framer-motion";
@@ -10,7 +10,7 @@ interface SetupScreenProps {
 }
 
 export function SetupScreen({ onComplete }: SetupScreenProps) {
-  const [clientId, setClientIdState] = useState("");
+  const [clientId, setClientIdState] = useState(getClientId());
 
   const handleSubmit = () => {
     if (!clientId.trim()) return;
@@ -27,12 +27,19 @@ export function SetupScreen({ onComplete }: SetupScreenProps) {
       >
         {/* Logo */}
         <div className="text-center">
-          <div className="w-16 h-16 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-4">
-            <Music2 className="w-8 h-8 text-primary-foreground" />
+          <div className="w-20 h-20 rounded-3xl bg-card flex items-center justify-center mx-auto mb-4 border border-white/5 overflow-hidden shadow-lg">
+            <img src="/logo.png" alt="DriveBeats" className="w-full h-full object-cover" />
           </div>
           <h1 className="font-display text-3xl font-bold text-foreground">DriveBeats</h1>
           <p className="text-muted-foreground mt-2">Your personal music player powered by Google Drive</p>
-          <p className="text-xs text-dim mt-1">Developed by WanDev</p>
+          <a 
+            href="https://wan-dev.vercel.app/" 
+            target="_blank" 
+            rel="noopener noreferrer"
+            className="text-xs text-dim mt-1 block hover:text-primary transition-colors uppercase tracking-widest"
+          >
+            Developed by WanDev
+          </a>
         </div>
 
         {/* Setup */}
@@ -44,6 +51,7 @@ export function SetupScreen({ onComplete }: SetupScreenProps) {
 
           <p className="text-sm text-muted-foreground">
             Enter your Google OAuth 2.0 Client ID to access your Drive music library.
+            {clientId && <span className="block mt-1 text-xs text-primary/80">Default Client ID pre-filled</span>}
           </p>
 
           <div className="space-y-3">

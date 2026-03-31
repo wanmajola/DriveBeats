@@ -1,11 +1,12 @@
 // Google Drive API integration
 // Uses runtime-loaded Google APIs (gapi + gis)
 
+const DEFAULT_CLIENT_ID = "1077128548513-aau7umsvf2f1vgdkpkvesi9rpbllnmfg.apps.googleusercontent.com";
 const FOLDER_ID = "1jGNu5__CWuoQZ_noZqQR02wgOLgU5Ke_";
 const SCOPES = "https://www.googleapis.com/auth/drive.readonly";
 const DISCOVERY_DOC = "https://www.googleapis.com/discovery/v1/apis/drive/v3/rest";
 
-export const getClientId = () => localStorage.getItem("google_client_id") || "";
+export const getClientId = () => localStorage.getItem("google_client_id") || DEFAULT_CLIENT_ID;
 export const setClientId = (id: string) => localStorage.setItem("google_client_id", id);
 
 let tokenClient: any = null;
@@ -135,6 +136,10 @@ export async function listAudioFiles(): Promise<DriveTrack[]> {
   return allFiles;
 }
 
+import { getMockStreamUrl } from "./mockData";
+
 export function getStreamUrl(fileId: string): string {
-  return `https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`;
+  // If it's one of our hardcoded public tracks or has a mock prefix, use the direct link
+  // All our tracks now use real IDs but we can still check if they are in our mock list
+  return getMockStreamUrl(fileId);
 }

@@ -21,9 +21,9 @@ export function LoginScreen({ onLogin, onSetup, loading }: LoginScreenProps) {
           <motion.div
             animate={{ rotate: [0, 5, -5, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-            className="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mx-auto mb-6 glow-primary"
+            className="w-24 h-24 rounded-3xl bg-card flex items-center justify-center mx-auto mb-6 glow-primary border border-white/10 overflow-hidden"
           >
-            <Music2 className="w-10 h-10 text-primary-foreground" />
+            <img src="/logo.png" alt="DriveBeats" className="w-full h-full object-cover" />
           </motion.div>
           <h1 className="font-display text-4xl font-bold text-foreground">DriveBeats</h1>
           <p className="text-muted-foreground mt-2">Stream your Google Drive music library</p>
@@ -47,7 +47,14 @@ export function LoginScreen({ onLogin, onSetup, loading }: LoginScreenProps) {
           Change API credentials
         </button>
 
-        <p className="text-[10px] text-dim">Developed by WanDev</p>
+        <a 
+          href="https://wan-dev.vercel.app/" 
+          target="_blank" 
+          rel="noopener noreferrer"
+          className="text-[10px] text-dim hover:text-primary transition-colors uppercase tracking-widest"
+        >
+          Developed by WanDev
+        </a>
       </motion.div>
     </div>
   );
