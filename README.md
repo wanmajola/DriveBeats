@@ -1,3 +1,2 @@
-# Welcome to your Lovable project
+# Developed by WanDev
 
-TODO: Document your project here
